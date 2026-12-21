@@ -93,6 +93,16 @@ describe('agencyFilter', () => {
 			expect(routeBelongsToAgency('19100', new Set(['19100']))).toBe(true);
 			expect(routeBelongsToAgency('19100', new Set(['19']))).toBe(false);
 		});
+
+		it('matches an agency id that contains an underscore', () => {
+			expect(routeBelongsToAgency('Foo_Bar_12', new Set(['Foo_Bar']))).toBe(true);
+			expect(routeBelongsToAgency('Foo_Bar_12', new Set(['Foo_Baz']))).toBe(false);
+		});
+
+		it('does not match an agency id that is only part of a longer segment', () => {
+			expect(routeBelongsToAgency('Foo_Bar_12', new Set(['Foo_Ba']))).toBe(false);
+			expect(routeBelongsToAgency('Foo_Bar_12', new Set(['Foo_Bar_1']))).toBe(false);
+		});
 	});
 
 	describe('filterRoutes', () => {
