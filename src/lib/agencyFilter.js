@@ -18,7 +18,9 @@ export function getAgencyFilter() {
 
 /**
  * Checks if a route ID belongs to one of the target agencies.
- * OBA route IDs follow the convention: agencyId_routeNumber.
+ * OBA route IDs follow the convention: agencyId_routeNumber. Agency IDs can
+ * contain underscores themselves, so every underscore boundary is tried as the
+ * end of the agency prefix.
  * If the route ID contains no underscore, the entire ID is treated as the agency prefix.
  * @param {string | null} routeId
  * @param {Set<string> | null} agencyIds
@@ -26,8 +28,12 @@ export function getAgencyFilter() {
  */
 export function routeBelongsToAgency(routeId, agencyIds) {
 	if (!routeId || !agencyIds) return false;
-	const prefix = routeId.split('_')[0];
-	return agencyIds.has(prefix);
+	let end = routeId.indexOf('_');
+	while (end !== -1) {
+		if (agencyIds.has(routeId.slice(0, end))) return true;
+		end = routeId.indexOf('_', end + 1);
+	}
+	return agencyIds.has(routeId) && !routeId.includes('_');
 }
 
 /**
